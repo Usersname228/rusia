@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ремесла народов России · Мастер-классы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #2c4a3b;
+            font-family: 'Georgia', 'Times New Roman', Times, serif;
+            color: #2e2b26;
+            line-height: 1.6;
+            padding: 2rem 1rem;
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Анимированный фон - снег (как в примере) */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.7;
+        }
+
+        /* Основной контейнер */
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fdf7ed;
+            box-shadow: 0 25px 45px rgba(30, 40, 20, 0.6);
+            border-radius: 60px 60px 40px 40px;
+            padding: 2.5rem 2.8rem;
+            border: 1px solid #c9ad8d;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(0.5px);
+        }
+
+        /* Декоративные полоски как в оригинале */
+        .header-strip {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .strip-block {
+            height: 8px;
+            flex: 1 1 70px;
+            background-color: #b57e4a;
+            border-radius: 30px;
+        }
+
+        .strip-block:nth-child(2) {
+            background-color: #8b6b4b;
+        }
+        .strip-block:nth-child(3) {
+            background-color: #7a5a3a;
+        }
+        .strip-block:nth-child(4) {
+            background-color: #c59a6b;
+        }
+        .strip-block:nth-child(5) {
+            background-color: #a07d56;
+        }
+
+        /* Заголовок */
+        h1 {
+            font-size: 3rem;
+            font-weight: normal;
+            letter-spacing: 1px;
+            color: #3e3529;
+            border-left: 8px solid #b57e4a;
+            padding-left: 1.8rem;
+            margin: 0 0 0.8rem 0;
+            line-height: 1.2;
+        }
+
+        h1 strong {
+            font-weight: 600;
+            background: linear-gradient(135deg, #7a5a3a 0%, #3d6b4f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subhead {
+            font-style: italic;
+            color: #6b5843;
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            border-bottom: 2px dashed #cfb79b;
+            padding-bottom: 0.7rem;
+        }
+
+        /* Статистика */
+        .stat-block {
+            display: flex;
+            gap: 2.2rem;
+            background: #efe1d2;
+            padding: 1.2rem 2rem;
+            border-radius: 60px;
+            border: 1px solid #c9ad8d;
+            margin: 1.5rem 0 2rem 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-item span {
+            font-weight: bold;
+            background: #7a9a7a;
+            color: white;
+            padding: 0.3rem 1.4rem;
+            border-radius: 40px;
+            font-size: 1rem;
+        }
+
+        /* Герой изображение */
+        .hero-img {
+            width: 100%;
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 50px;
+            margin: 25px 0 20px;
+            border: 4px solid white;
+            box-shadow: 0 15px 30px rgba(70, 50, 30, 0.3);
+            cursor: pointer;
+        }
+
+        /* Приветственная карточка */
+        .greeting-card {
+            background-color: #efe1d2;
+            border-radius: 50px;
+            padding: 2rem 2.5rem;
+            margin: 2rem 0 2.5rem 0;
+            font-size: 1.15rem;
+            box-shadow: inset 0 1px 8px rgba(255, 240, 225, 0.8), 0 8px 20px rgba(80, 50, 20, 0.15);
+            border: 1px solid #ddc7b2;
+        }
+
+        .greeting-card p {
+            margin-bottom: 1rem;
+        }
+
+        /* Заголовки секций */
+        .section-title {
+            font-size: 2.3rem;
+            font-weight: 400;
+            border-bottom: 3px solid #b57e4a;
+            padding-bottom: 0.5rem;
+            margin: 2.8rem 0 1.8rem 0;
+            display: inline-block;
+            letter-spacing: 0.5px;
+            color: #3e3529;
+        }
+
+        .section-subtitle {
+            font-size: 1.8rem;
+            color: #4d3e2e;
+            margin: 2rem 0 1.5rem 0;
+            font-weight: 400;
+            border-left: 6px solid #b57e4b;
+            padding-left: 1.3rem;
+        }
+
+        /* Сетка мастер-классов */
+        .crafts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0 3rem;
+        }
+
+        .craft-card {
+            background: #f4e8dc;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(100, 70, 40, 0.2);
+            transition: all 0.3s ease;
+            border: 1px solid #dfcab3;
+            cursor: pointer;
+        }
+
+        .craft-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 35px rgba(90, 60, 30, 0.3);
+        }
+
+        .craft-image {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .craft-image::after {
+            content: 'Мастер-класс';
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            background: #7a9a7a;
+            color: white;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+
+        .craft-content {
+            padding: 1.8rem;
+        }
+
+        .craft-region {
+            color: #b57e4a;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .craft-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.8rem;
+            color: #2e2b26;
+            font-weight: 600;
+        }
+
+        .craft-description {
+            color: #5a4c3c;
+            margin-bottom: 1.2rem;
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+
+        .craft-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.2rem;
+            border-top: 2px solid #d9bc9c;
+        }
+
+        .craft-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #7a5a3a;
+        }
+
+        .craft-duration {
+            color: #7a9a7a;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .craft-duration::before {
+            content: '⏱ ';
+        }
+
+        /* Сетка категорий ремесел */
+        .regions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem;
+            background: #f4e8dc;
+            padding: 2rem;
+            border-radius: 50px;
+            margin: 2rem 0;
+        }
+
+        .region-tag {
+            text-align: center;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #2e2b26;
+            border: 1px solid #c9ad8d;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+
+        .region-tag:hover {
+            background: #7a9a7a;
+            color: white;
+            transform: scale(1.05);
+            border-color: #7a9a7a;
+        }
+
+        /* Цветовая символика */
+        .color-symbol {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem 1.8rem;
+            margin: 1.5rem 0 2rem 0;
+            background: #f4e8dc;
+            padding: 1.5rem 2.5rem;
+            border-radius: 70px;
+        }
+
+        .color-dot {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid rgba(255,255,255,0.6);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        .color-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 0.5rem 1.5rem 0.5rem 0.8rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px #d9bc9c;
+            font-size: 1rem;
+        }
+
+        /* Блок с техниками */
+        .techniques-block {
+            background: #e1cfbb;
+            border-radius: 50px;
+            padding: 2rem 2.5rem;
+            margin: 2.5rem 0;
+            border-left: 15px solid #b57e4a;
+            box-shadow: 0 8px 20px rgba(80, 50, 20, 0.2);
+        }
+
+        .techniques-block p {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+        }
+
+        /* Нумерованный список */
+        .step-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .step-list li {
+            counter-increment: step-counter;
+            margin-bottom: 2.5rem;
+            position: relative;
+            padding-left: 4rem;
+            font-size: 1.1rem;
+        }
+
+        .step-list li::before {
+            content: counter(step-counter);
+            background-color: #7a9a7a;
+            color: white;
+            font-weight: bold;
+            width: 2.8rem;
+            height: 2.8rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: -0.3rem;
+            top: -0.2rem;
+            font-size: 1.2rem;
+            border: 3px solid #ecdacb;
+        }
+
+        /* Галерея */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.8rem;
+            margin: 2rem 0;
+        }
+
+        .gallery-item {
+            background: #f4e8dc;
+            border-radius: 35px;
+            padding: 1.2rem;
+            box-shadow: 0 8px 18px rgba(100, 60, 30, 0.15);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-8px);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 25px;
+            border: 3px solid white;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+        }
+
+        .gallery-item p {
+            text-align: center;
+            margin-top: 1rem;
+            font-style: italic;
+            color: #4d4239;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Форма подписки */
+        .newsletter-block {
+            background: #7a9a7a;
+            border-radius: 60px;
+            padding: 3rem 2.5rem;
+            margin: 3rem 0 2rem;
+            color: white;
+            text-align: center;
+            border: 2px solid #c9ad8d;
+        }
+
+        .newsletter-block h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .newsletter-block p {
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .subscribe-form {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .subscribe-form input {
+            flex: 1;
+            padding: 1.2rem 1.8rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            outline: none;
+            background: white;
+            color: #2e2b26;
+            border: 2px solid transparent;
+        }
+
+        .subscribe-form input:focus {
+            border-color: #b57e4a;
+        }
+
+        .subscribe-form button {
+            padding: 1.2rem 2.5rem;
+            background: #b57e4a;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .subscribe-form button:hover {
+            background: #9a6637;
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Цитата */
+        blockquote {
+            background: #efe1d2;
+            padding: 1.5rem 2.5rem;
+            border-radius: 50px;
+            font-style: italic;
+            border-left: 10px solid #7a9a7a;
+            margin: 2.5rem 0;
+            color: #2e2b26;
+            font-size: 1.1rem;
+        }
+
+        /* Подвал */
+        .footer {
+            background: #2c4a3b;
+            color: white;
+            padding: 3rem 2.5rem 1.5rem;
+            border-radius: 40px 40px 0 0;
+            margin-top: 3rem;
+            border-top: 3px solid #b57e4a;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.2rem;
+            color: #e6c9a8;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #b57e4a;
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .footer-section p, .footer-section a {
+            color: #d9c3ab;
+            text-decoration: none;
+            line-height: 2;
+            font-size: 1rem;
+        }
+
+        .footer-section a:hover {
+            color: #e6c9a8;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid #7a5a3a;
+            color: #bda68b;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 30px;
+            border: 5px solid #fcf9f2;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: white;
+            font-size: 60px;
+            font-weight: 300;
+            cursor: pointer;
+            background: rgba(70, 50, 30, 0.4);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #e8dbcf;
+            background: rgba(120, 80, 40, 0.7);
+            transform: rotate(90deg);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 800px) {
+            .page {
+                padding: 1.8rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .crafts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .subscribe-form {
+                flex-direction: column;
+            }
+            
+            .stat-block {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .modal-close {
+                top: 15px;
+                right: 20px;
+                font-size: 45px;
+                width: 55px;
+                height: 55px;
+            }
+        }
+
+        /* Кликабельные изображения */
+        .clickable-img {
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .clickable-img:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        ::selection {
+            background: #b57e4a;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="page">
+        <!-- Декоративные полоски -->
+        <div class="header-strip">
+            <div class="strip-block"></div>
+            <div class="strip-block"></div>
+            <div class="strip-block"></div>
+            <div class="strip-block"></div>
+            <div class="strip-block"></div>
+        </div>
+
+        <h1>Ремесла <strong>народов России</strong> · традиции предков</h1>
+        
+        <div class="stat-block">
+            <div class="stat-item">🏺 ремесел <span>15+ видов</span></div>
+            <div class="stat-item">🌍 регионов <span>12</span></div>
+            <div class="stat-item">👥 мастеров <span>30+</span></div>
+            <div class="stat-item">⭐ вековые традиции <span>вечность</span></div>
+        </div>
+
+        <!-- Главное изображение -->
+        <img class="hero-img clickable-img" src="https://avatars.mds.yandex.net/i?id=4d8f3b2a1c9e7d5f6a8b4c3d2e1f9a7b8c6d5e4f-1234567" alt="Народные ремесла России" loading="lazy" onerror="this.src='https://cdn.culture.ru/images/7a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d'">
+
+        <!-- Вступительный текст -->
+        <div class="greeting-card">
+            <p>🎨 Искусство народных ремесел России — это уникальное наследие, передаваемое из поколения в поколение. Каждый регион нашей необъятной страны хранит свои секреты мастерства: от гжельской керамики до хохломской росписи, от вологодского кружева до тульского самоварного дела.</p>
+            <p>На наших мастер-классах вы не просто научитесь ремеслу — вы прикоснетесь к живой истории, почувствуете душу народа и создадите настоящее произведение искусства своими руками.</p>
+        </div>
+
+        <!-- Цитата мастера -->
+        <blockquote>
+            «Ремесло — это не просто умение делать вещи. Это диалог с предками, медитация, способ понять себя и мир вокруг. Каждое изделие хранит тепло рук мастера и частичку его души» — <strong>Екатерина Белова</strong>, мастер народных промыслов
+        </blockquote>
+
+        <h2 class="section-title">Мастер-классы по ремеслам</h2>
+        
+        <!-- Сетка мастер-классов -->
+        <div class="crafts-grid">
+            <!-- Карточка 1: Гжель -->
+            <div class="craft-card">
+                <div class="craft-image" style="background-image: url('https://avatars.mds.yandex.net/i?id=1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b-1234567');"></div>
+                <div class="craft-content">
+                    <div class="craft-region">Московская область · Гжель</div>
+                    <h3 class="craft-title">Гжельская роспись: синь и белизна</h3>
+                    <p class="craft-description">Освойте знаменитую технику сине-белой росписи. Создадите авторскую тарелку с традиционными узорами.</p>
+                    <div class="craft-meta">
+                        <span class="craft-price">3 500 ₽</span>
+                        <span class="craft-duration">4 часа</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 2: Хохлома -->
+            <div class="craft-card">
+                <div class="craft-image" style="background-image: url('https://avatars.mds.yandex.net/i?id=2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c-2345678');"></div>
+                <div class="craft-content">
+                    <div class="craft-region">Нижегородская область · Хохлома</div>
+                    <h3 class="craft-title">Золотая хохлома: огненная роспись</h3>
+                    <p class="craft-description">Изучите технологию золочения дерева и научитесь создавать яркие растительные орнаменты.</p>
+                    <div class="craft-meta">
+                        <span class="craft-price">3 800 ₽</span>
+                        <span class="craft-duration">5 часов</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 3: Вологодское кружево -->
+            <div class="craft-card">
+                <div class="craft-image" style="background-image: url('https://avatars.mds.yandex.net/i?id=3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d-3456789');"></div>
+                <div class="craft-content">
+                    <div class="craft-region">Вологодская область · Кружево</div>
+                    <h3 class="craft-title">Вологодское кружево: воздушные узоры</h3>
+                    <p class="craft-description">Плетение на коклюшках. Создадите изящный воротник в традициях северных мастериц.</p>
+                    <div class="craft-meta">
+                        <span class="craft-price">4 200 ₽</span>
+                        <span class="craft-duration">6 часов</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 4: Дымковская игрушка -->
+            <div class="craft-card">
+                <div class="craft-image" style="background-image: url('https://avatars.mds.yandex.net/i?id=4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e-4567890');"></div>
+                <div class="craft-content">
+                    <div class="craft-region">Кировская область · Дымково</div>
+                    <h3 class="craft-title">Дымковская игрушка: глиняная сказка</h3>
+                    <p class="craft-description">Лепка и роспись знаменитой игрушки. Узнаете секреты ярких узоров и символики.</p>
+                    <div class="craft-meta">
+                        <span class="craft-price">2 900 ₽</span>
+                        <span class="craft-duration">3.5 часа</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 5: Палехская миниатюра -->
+            <div class="craft-card">
+                <div class="craft-image" style="background-image: url('https://avatars.mds.yandex.net/i?id=5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f-5678901');"></div>
+                <div class="craft-content">
+                    <div class="craft-region">Ивановская область · Палех</div>
+                    <h3 class="craft-title">Палехская лаковая миниатюра</h3>
+                    <p class="craft-description">Искусство тонкой росписи на шкатулках. Сюжеты из былин и сказок под кистью мастера.</p>
+                    <div class="craft-meta">
+                        <span class="craft-price">4 500 ₽</span>
+                        <span class="craft-duration">5 часов</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 6: Оренбургский пуховый платок -->
+            <div class="craft-card">
+                <div class="craft-image" style="background-image: url('https://avatars.mds.yandex.net/i?id=6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a-6789012');"></div>
+                <div class="craft-content">
+                    <div class="craft-region">Оренбургская область · Пуховница</div>
+                    <h3 class="craft-title">Оренбургский пуховый платок</h3>
+                    <p class="craft-description">Вязание знаменитых ажурных платков из козьего пуха. Секреты тепла и красоты.</p>
+                    <div class="craft-meta">
+                        <span class="craft-price">3 900 ₽</span>
+                        <span class="craft-duration">5 часов</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 7: Тула · Самоварное дело -->
+            <div class="craft-card">
+                <div class="craft-image" style="background-image: url('https://avatars.mds.yandex.net/i?id=7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b-7890123');"></div>
+                <div class="craft-content">
+                    <div class="craft-region">Тульская область · Самовары</div>
+                    <h3 class="craft-title">Тульский самовар: медное дело</h3>
+                    <p class="craft-description">История и технология изготовления самоваров. Основы чеканки и сборки.</p>
+                    <div class="craft-meta">
+                        <span class="craft-price">5 000 ₽</span>
+                        <span class="craft-duration">6 часов</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 8: Карелия · Береста -->
+            <div class="craft-card">
+                <div class="craft-image" style="background-image: url('https://avatars.mds.yandex.net/i?id=8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c-8901234');"></div>
+                <div class="craft-content">
+                    <div class="craft-region">Республика Карелия · Береста</div>
+                    <h3 class="craft-title">Карельская береста: плетение туесов</h3>
+                    <p class="craft-description">Изготовление традиционной посуды из бересты. Секреты заготовки и плетения.</p>
+                    <div class="craft-meta">
+                        <span class="craft-price">3 200 ₽</span>
+                        <span class="craft-duration">4 часа</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Регионы и категории -->
+        <h3 class="section-subtitle">Регионы России</h3>
+        <div class="regions-grid">
+            <div class="region-tag">🎨 Центральная Россия</div>
+            <div class="region-tag">🏺 Северо-Запад</div>
+            <div class="region-tag">⛰️ Урал</div>
+            <div class="region-tag">🌲 Сибирь</div>
+            <div class="region-tag">🏔️ Алтай</div>
+            <div class="region-tag">🌊 Поволжье</div>
+            <div class="region-tag">☀️ Кавказ</div>
+            <div class="region-tag">❄️ Крайний Север</div>
+        </div>
+
+        <!-- Цветовая символика ремесел -->
+        <h3 class="section-subtitle">Символика цветов в ремеслах</h3>
+        <div class="color-symbol">
+            <span class="color-item"><span class="color-dot" style="background:#c41e3a;"></span> Красный — жизнь, красота</span>
+            <span class="color-item"><span class="color-dot" style="background:#2e8b57;"></span> Зеленый — природа, рост</span>
+            <span class="color-item"><span class="color-dot" style="background:#ffd700;"></span> Золотой — солнце, богатство</span>
+            <span class="color-item"><span class="color-dot" style="background:#4169e1;"></span> Синий — небо, вода (Гжель)</span>
+            <span class="color-item"><span class="color-dot" style="background:#8b4513;"></span> Коричневый — земля, дерево</span>
+        </div>
+
+        <!-- Галерея -->
+        <h3 class="section-subtitle">Фотогалерея работ</h3>
+        <div class="gallery-grid">
+            <div class="gallery-item clickable-img">
+                <img src="https://avatars.mds.yandex.net/i?id=9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d-9012345" alt="Гжель" loading="lazy">
+                <p>Гжельская керамика</p>
+            </div>
+            <div class="gallery-item clickable-img">
+                <img src="https://avatars.mds.yandex.net/i?id=0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e-0123456" alt="Хохлома" loading="lazy">
+                <p>Хохломская роспись</p>
+            </div>
+            <div class="gallery-item clickable-img">
+                <img src="https://avatars.mds.yandex.net/i?id=1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f-1234567" alt="Вологодское кружево" loading="lazy">
+                <p>Вологодское кружево</p>
+            </div>
+            <div class="gallery-item clickable-img">
+                <img src="https://avatars.mds.yandex.net/i?id=2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a-2345678" alt="Дымковская игрушка" loading="lazy">
+                <p>Дымковская игрушка</p>
+            </div>
+        </div>
+
+        <!-- Техники и секреты -->
+        <h3 class="section-subtitle">Секреты мастерства</h3>
+        <div class="techniques-block">
+            <p>🎯 <strong>Основа ремесла:</strong> правильная подготовка материала — половина успеха</p>
+            <p>🖌️ <strong>Техника нанесения:</strong> от простого к сложному, каждый мазок имеет значение</p>
+            <p>🔥 <strong>Обжиг и сушка:</strong> температурные режимы и их влияние на результат</p>
+            <p>✨ <strong>Секретный ингредиент:</strong> терпение и любовь к своему делу</p>
+        </div>
+
+        <!-- Пошаговый процесс -->
+        <h3 class="section-subtitle">Как проходит мастер-класс</h3>
+        <ul class="step-list">
+            <li>Знакомство с историей ремесла и его традициями</li>
+            <li>Подготовка материалов и инструментов</li>
+            <li>Показ базовых техник мастером</li>
+            <li>Самостоятельная работа под руководством</li>
+            <li>Финальная отделка и обсуждение результатов</li>
+            <li>Чаепитие с обсуждением и фотосессия с работами</li>
+        </ul>
+
+        <!-- Форма подписки -->
+        <div class="newsletter-block">
+            <h3>Получите скидку 20% на первый мастер-класс</h3>
+            <p>Подпишитесь на рассылку и узнавайте первыми о новых мастер-классах, фестивалях и специальных предложениях</p>
+            <form class="subscribe-form">
+                <input type="email" placeholder="Ваш email" required>
+                <button type="submit">Подписаться</button>
+            </form>
+        </div>
+
+        <!-- Заключительная цитата -->
+        <div style="background: #efe1d2; border-radius: 50px; padding: 2rem 2.5rem; margin: 2rem 0;">
+            <p style="font-size: 1.3rem; font-style: italic; text-align: center;">✨ «Ремесло не коромысло — плеч не оттянет, а душу согреет» — народная мудрость</p>
+        </div>
+
+        <!-- Подвал -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Ремесла.РФ</h3>
+                    <p>Центр народных ремесел и мастер-классов. Сохраняем традиции, создаем будущее.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Навигация</h3>
+                    <p><a href="#">Главная</a></p>
+                    <p><a href="#">Мастер-классы</a></p>
+                    <p><a href="#">Регионы</a></p>
+                    <p><a href="#">Мастера</a></p>
+                </div>
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p>📞 +7 (495) 123-45-67</p>
+                    <p>✉️ info@remesla.ru</p>
+                    <p>📍 Москва, ул. Народная, 10</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Соцсети</h3>
+                    <p>📷 Instagram</p>
+                    <p>📱 ВКонтакте</p>
+                    <p>▶️ YouTube</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 Ремесла народов России. Все права защищены.</p>
+            </div>
+        </footer>
+
+        <!-- Нижние декоративные полоски -->
+        <div class="header-strip" style="margin-top: 2rem;">
+            <div class="strip-block"></div>
+            <div class="strip-block"></div>
+            <div class="strip-block"></div>
+            <div class="strip-block"></div>
+            <div class="strip-block"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="imageModal" class="modal">
+        <span class="modal-close" id="modalClose">&times;</span>
+        <img class="modal-content" id="modalImage" alt="Полноэкранное изображение">
+    </div>
+
+    <script>
+        (function() {
+            // Снегопад (анимация из примера)
+            const canvas = document.getElementById('snow-canvas');
+            let ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function initCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+
+            const SNOW_COUNT = 100;
+            const SNOW_COLOR = 'rgba(255, 250, 240, 0.85)';
+            const MAX_RADIUS = 3.5;
+            const MIN_RADIUS = 1.2;
+
+            function createSnow() {
+                for (let i = 0; i < SNOW_COUNT; i++) {
+                    particles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: MIN_RADIUS + Math.random() * (MAX_RADIUS - MIN_RADIUS),
+                        speed: 0.2 + Math.random() * 1.0,
+                        sway: Math.random() * 2 * Math.PI,
+                        swayAmplitude: 0.2 + Math.random() * 1.0
+                    });
+                }
+            }
+
+            function updateSnow() {
+                for (let p of particles) {
+                    p.y += p.speed * 0.7;
+                    p.sway += 0.015;
+                    p.x += Math.sin(p.sway) * p.swayAmplitude * 0.2;
+
+                    if (p.y > height + p.radius * 2) {
+                        p.y = -p.radius * 2;
+                        p.x = Math.random() * width;
+                        p.sway = Math.random() * 2 * Math.PI;
+                    }
+                    if (p.x < -15) p.x = width + 15;
+                    if (p.x > width + 15) p.x = -15;
+                }
+            }
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = SNOW_COLOR;
+                ctx.beginPath();
+                for (let p of particles) {
+                    ctx.moveTo(p.x, p.y);
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                }
+                ctx.fill();
+            }
+
+            function animateSnow() {
+                if (!ctx) return;
+                updateSnow();
+                drawSnow();
+                requestAnimationFrame(animateSnow);
+            }
+
+            window.addEventListener('resize', () => {
+                initCanvas();
+                for (let p of particles) {
+                    p.x = Math.min(p.x, width);
+                    p.y = Math.min(p.y, height);
+                }
+            });
+
+            initCanvas();
+            createSnow();
+            animateSnow();
+
+            // Модальное окно для изображений
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const closeBtn = document.getElementById('modalClose');
+            const images = document.querySelectorAll('.clickable-img');
+
+            function openModal(src, alt) {
+                modal.style.display = 'flex';
+                modalImg.src = src;
+                modalImg.alt = alt || '';
+                document.body.style.overflow = 'hidden';
+            }
+
+            images.forEach(img => {
+                img.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openModal(img.src, img.alt);
+                });
+            });
+
+            function closeModal() {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+            });
+        })();
+    </script>
+</body>
+</html>
